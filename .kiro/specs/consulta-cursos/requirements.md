@@ -16,7 +16,7 @@ Funcionalidad para consultar los cursos de la malla y el detalle de un curso con
 
 1.2 CUANDO la solicitud incluya `?ciclo=N` con N entero entre 5 y 10, EL sistema DEBE devolver solo los cursos de ese ciclo.
 
-1.3 SI el parámetro `ciclo` no es un entero entre 5 y 10, EL sistema DEBE responder 400 con un mensaje de error.
+1.3 SI el parámetro `ciclo` está presente y no es un entero entre 5 y 10 (incluye vacío, repetido, decimal o con texto), EL sistema DEBE responder 400 con un mensaje de error.
 
 ### Requisito 2: Detalle de un curso
 
@@ -34,4 +34,6 @@ Funcionalidad para consultar los cursos de la malla y el detalle de un curso con
 
 #### Criterios de aceptación
 
-3.1 El sistema debe responder rápido y manejar los errores de forma segura.
+3.1 SI ocurre un error no controlado, EL sistema DEBE responder 500 sin incluir el stack trace ni rutas de archivos.
+
+3.2 SI la cobertura de líneas es menor a 80 %, EL pipeline DEBE fallar.
