@@ -98,23 +98,23 @@ Orden: gates de CI → tests → implementación → correcciones para dejar el 
     - `app.use('/habilitados', require('./routes/habilitados'))` antes del middleware de errores.
     - _Requisitos: Requisito 1.1_
 
-- [ ] 5. Verificar que todos los tests pasan
+- [x] 5. Verificar que todos los tests pasan
   - Ejecutar `npm test`.
 
-- [ ] 6. Correcciones para dejar el pipeline en verde (después de guardar los runs fallidos)
-  - [ ] 6.1 Eliminar `src/util/formato.js`
+- [x] 6. Correcciones para dejar el pipeline en verde (después de guardar los runs fallidos)
+  - [x] 6.1 Eliminar `src/util/formato.js`
     - _Requisitos: Requisito 5.1, Requisito 5.3_
 
-  - [ ] 6.2 Eliminar `lodash`
+  - [x] 6.2 Eliminar `lodash`
     - Ejecutar `npm uninstall lodash`, que actualiza `package.json` y `package-lock.json`.
     - _Requisitos: Requisito 5.1_
 
-  - [ ] 6.3 Corregir el secreto
+  - [x] 6.3 Corregir el secreto
     - Retirar el valor de `CATALOGO_API_KEY` en `config/ejemplo.env`.
     - Crear `.gitleaksignore` con el fingerprint que reporte gitleaks, precedido de un comentario `#` con la razón real.
     - _Requisitos: Requisito 5.2_
 
-- [ ] 7. Verificación final
+- [x] 7. Verificación final
   - `npm test -- --coverage` con 80 % o más, `npm audit --audit-level=high` sin hallazgos y run de `main` en verde.
 
 ## Task Dependency Graph
