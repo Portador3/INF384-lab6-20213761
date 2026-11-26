@@ -6,7 +6,7 @@ Orden: gates de CI → tests → implementación → correcciones para dejar el 
 
 ## Tasks
 
-- [ ] 1. Configurar gates de integración continua (sin corregir hallazgos)
+- [x] 1. Configurar gates de integración continua (sin corregir hallazgos)
   - [ ] 1.1 Agregar job `sca` en `.github/workflows/ci.yml`
     - Job independiente, sin `needs`: `npm ci` y `npm audit --audit-level=high`.
     - _Requisitos: Requisito 5.1_
