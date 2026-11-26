@@ -23,7 +23,7 @@ src/data/repositorio.js  (listar())
 Cliente  200 [ { id, name, credits, cycle, type }, ... ]
 ```
 
-Los errores de validación (4xx) se resuelven dentro del mismo router antes de llamar al repositorio. Los errores no controlados se propagan al middleware de errores global definido en `app.js`.
+Los errores de validación (4xx) se resuelven dentro del mismo router antes de llamar al repositorio. Los errores no controlados se propagan al middleware de errores global que hay que crear en `app.js`.
 
 ---
 
@@ -54,7 +54,7 @@ La arquitectura sigue el mismo patrón de capas que los endpoints existentes del
 **Decisiones arquitectónicas:**
 
 - No se crea una capa de servicio separada: la lógica es una función de filtro pura y no justifica un módulo adicional en este tamaño de proyecto.
-- El middleware de errores global (ya existente en `app.js`) se reutiliza para normalizar los errores 4xx de Express y los 500 inesperados, garantizando que ningún stack trace llegue al cliente.
+- El middleware de errores global (que hay que crear en `app.js`) normalizará los errores 4xx de Express y los 500 inesperados, garantizando que ningún stack trace llegue al cliente.
 
 ---
 
@@ -63,7 +63,7 @@ La arquitectura sigue el mismo patrón de capas que los endpoints existentes del
 | Componente | Tipo | Responsabilidad |
 |---|---|---|
 | `src/routes/habilitados.js` | Nuevo | Valida el cuerpo, ejecuta el algoritmo de habilitación y serializa la respuesta. |
-| `src/app.js` | Modificado | Monta el nuevo router con `app.use('/habilitados', require('./routes/habilitados'))` y registra el middleware de errores global (si aún no existe). |
+| `src/app.js` | Modificado — agrega el router `/habilitados` **y crea el middleware de errores global** | Monta el nuevo router con `app.use('/habilitados', require('./routes/habilitados'))` y registra el middleware de errores global (aún no existe en el código actual). |
 | `src/data/repositorio.js` | Sin cambios | Expone `listar()` para obtener todos los cursos con sus `prerequisites`. |
 | `tests/habilitados.test.js` | Nuevo | Tests de integración con supertest, uno por criterio de aceptación. |
 | `.github/workflows/ci.yml` | Modificado | Agrega los jobs de gates (SCA, secretos, cobertura). |
@@ -189,7 +189,8 @@ función calcularHabilitados(aprobados, cursos):
 
 | Caso | Respuesta HTTP | Cuerpo JSON | Notas |
 |---|---|---|---|
-| Body vacío / `Content-Type` distinto de `application/json` | `400` | `{ "error": "solicitud inválida" }` | El middleware `express.json()` rechaza el body antes de llegar al handler; el middleware de errores global produce la respuesta. |
+| Body vacío / `Content-Type` distinto de `application/json` | `400` | `{ "error": "el campo aprobados es requerido" }` | `express.json()` no rechaza la petición; `req.body` queda como `{}`. La validación de campo ausente en el router produce la respuesta. |
+| Body JSON mayor de 100 kB (límite por defecto de `express.json()`) | `413` | `{ "error": "solicitud demasiado grande" }` | El middleware de errores detecta `err.status === 413` y responde con este cuerpo. |
 | JSON mal formado | `400` | `{ "error": "solicitud inválida" }` | Mismo flujo que el caso anterior. |
 | Campo `aprobados` ausente | `400` | `{ "error": "el campo aprobados es requerido" }` | Validación explícita en el router. |
 | `aprobados` no es array | `400` | `{ "error": "aprobados debe ser un array" }` | Validación explícita en el router. |
@@ -215,7 +216,7 @@ Todos los tests utilizan **supertest** sobre la app Express, sin dependencias nu
 
 | Criterio | Descripción del test |
 |---|---|
-| **1.1** | Enviar un conjunto de aprobados real (p. ej. `["1INF25"]`); verificar `200` y que cada curso del body tiene sus `prerequisites` contenidos en ese conjunto y su `id` fuera de él. |
+| **1.1** | Enviar `{ "aprobados": ["1INF25", "1INF27", "1INF49"] }`; verificar `200`, exactamente **27 cursos** en el body, que `1INF29`, `1INF30`, `1INF31` y `1INF32` están presentes, y que `1INF25`, `1INF27` e `1INF49` no están. |
 | **1.2** | Enviar `aprobados: []`; verificar `200` y que todos los cursos del body tienen `prerequisites` vacío en el repositorio. |
 | **1.3** | Verificar que al menos un curso con `prerequisites: []` aparece cuando no está en `aprobados`. |
 | **1.4** | Enviar un código inexistente mezclado con válidos; verificar que el resultado es idéntico al obtenido sin el código desconocido. |
@@ -243,6 +244,8 @@ Los tests de ruta con supertest ejercen el handler completo (validación + algor
 
 ## Gates
 
+Cada gate corre en su propio job independiente (sin `needs` entre ellos) y pueden ejecutarse en paralelo. Si un job falla, los demás continúan y el PR o push queda bloqueado si cualquiera de los jobs falla.
+
 ### Gate 1 — Análisis de composición de software (SCA)
 
 | Gate | Umbral | Bloquea / Avisa | Etapa | Razón |
@@ -258,17 +261,19 @@ Los tests de ruta con supertest ejercen el handler completo (validación + algor
 
 | Gate | Umbral | Bloquea / Avisa | Etapa | Razón |
 |---|---|---|---|---|
-| `gitleaks/gitleaks-action@v2` | Secreto o credencial detectado | **Bloquea** | PR hacia `main` y push a `main` | Un secreto confirmado en el repositorio debe detenerse antes de llegar a `main`, donde sería visible en el historial permanente. |
+| `gitleaks CLI (detect)` | Secreto o credencial detectado | **Bloquea** | PR hacia `main` y push a `main` | Un secreto confirmado en el repositorio debe detenerse antes de llegar a `main`, donde sería visible en el historial permanente. |
 
 **Decisión de alcance de escaneo — comparación de opciones:**
 
 | Opción | Qué escanea | Ventajas | Desventajas | ¿Elegida? |
 |---|---|---|---|---|
-| **a) Solo commits del evento** | Commits nuevos del PR o del push | Rápido; no reprocesa historial ya revisado | No detecta secretos introducidos antes de activar el gate | **Sí** |
-| b) Todo el historial | Todos los commits desde el inicio del repo | Cobertura total | Lento en repos grandes; reruns constantes escanean lo mismo | No |
+| a) Solo commits del evento | Commits nuevos del PR o del push | Rápido; no reprocesa historial ya revisado | **No detecta secretos en commits anteriores**; incumple la política de "ningún secreto en el repo" | No |
+| **b) Todo el historial (`fetch-depth: 0`)** | Todos los commits desde el inicio del repo | Cobertura total; garantiza que el historial completo no contiene secretos | Más lento en repos con historial largo | **Sí** |
 | c) Solo árbol de trabajo actual | Archivos presentes en la rama | Detecta secretos en archivos aunque no estén en el diff | No detecta secretos en commits eliminados del árbol pero presentes en el historial | No |
 
-Se elige la opción **a** porque el pipeline CI es un control incremental: cada PR y cada push a `main` aporta commits nuevos. Escanear solo esos commits es suficiente para un flujo de trabajo con revisión continua y es compatible con el comportamiento predeterminado de `gitleaks/gitleaks-action@v2`.
+Se elige la opción **b** con `gitleaks CLI` (`gitleaks detect`) y `actions/checkout@v4` configurado con `fetch-depth: 0` para clonar el historial completo. La política exige que no haya ningún secreto en el repositorio; escanear solo los commits del evento (opción a) no detecta secretos introducidos en commits anteriores que siguen presentes en el historial.
+
+**Excepciones:** los falsos positivos o secretos históricos invalidados se registran en `.gitleaksignore` junto con el SHA del commit y la razón del hallazgo, para que futuros scans no bloqueen por un secreto que ya fue neutralizado (ver Decisiones de Diseño, punto 12).
 
 ---
 
@@ -294,14 +299,15 @@ El job de CI ejecuta `npm test -- --coverage`; Jest devuelve exit code distinto 
 
 | # | Punto | Decisión | Razón |
 |---|---|---|---|
-| 1 | **Body ausente** | Responder `400` con `{ "error": "solicitud inválida" }` | Si no se envía cuerpo, `express.json()` produce `req.body = undefined`. La validación de `aprobados` cae en el caso "ausente" y retorna 400, coherente con el Requisito 2.2. |
-| 2 | **Content-Type distinto de `application/json`** | Responder `400` con `{ "error": "solicitud inválida" }` | `express.json()` solo parsea cuando el Content-Type es `application/json`; en otro caso deja `req.body` como `undefined`, lo que activa la misma validación del punto anterior. No se agrega un middleware adicional para esta situación. |
+| 1 | **Body ausente** | Responder `400` con `{ "error": "el campo aprobados es requerido" }` | Si no se envía cuerpo, `express.json()` **no rechaza la petición**: simplemente no parsea nada y `req.body` queda como `{}` (objeto vacío). La validación de `aprobados` lo detecta como campo ausente y retorna `400`, coherente con el Requisito 2.2. |
+| 2 | **Content-Type distinto de `application/json`** | Responder `400` con `{ "error": "el campo aprobados es requerido" }` | Cuando el Content-Type es distinto de `application/json`, `express.json()` **no rechaza la petición**: no parsea el cuerpo y `req.body` queda como `{}`. La validación de campo ausente produce el `400`. No se agrega un middleware adicional para esta situación. |
 | 3 | **JSON mal formado** | El middleware `express.json()` lanza un error con `status 400`; el middleware de errores global lo captura y responde `400 { "error": "solicitud inválida" }` | Centralizar el manejo en el middleware de errores evita repetir lógica y garantiza que el stack trace nunca llegue al cliente (Requisito 2.1 y 4.1). |
 | 4 | **Campos extra en el body** | Se permiten; solo se lee `aprobados` | No hay requisito que los prohíba y rechazarlos añadiría complejidad sin beneficio. Esta es una API de bajo acoplamiento: propiedades desconocidas se ignoran. |
 | 5 | **Lista vacía `[]`** | Se trata como entrada válida y devuelve `200` con los cursos sin requisitos | El Requisito 1.2 lo especifica explícitamente. Es un caso de uso legítimo (alumno que aún no ha aprobado ningún curso). |
 | 6 | **Códigos duplicados en `aprobados`** | Se normalizan con `new Set(aprobados)` antes del cálculo | El Requisito 1.5 lo exige. Usar un `Set` es O(n) en tiempo y garantiza búsquedas O(1). |
 | 7 | **Códigos desconocidos en `aprobados`** | Se ignoran silenciosamente | El Requisito 1.4 lo especifica. Rechazarlos obligaría al cliente a conocer el catálogo completo antes de hacer la consulta, lo que invierte la responsabilidad. |
-| 8 | **Códigos en minúsculas (p. ej. `1inf25`)** | Se tratan como inválidos (regex `^[A-Za-z0-9]{6}$` los rechaza con `400`) | La regex del Requisito 2.5 acepta letras mayúsculas y minúsculas en su definición formal, pero los identificadores del catálogo están en mayúsculas. Normalizar a mayúsculas silenciosamente ocultaría un error del cliente. Rechazar mantiene el contrato explícito y evita coincidencias inesperadas. |
+| 8 | **Códigos en minúsculas (p. ej. `1inf25`)** | Se tratan como válidos en formato pero se ignoran como desconocidos | La regex `^[A-Za-z0-9]{6}$` acepta letras minúsculas, por lo que un código como `1inf25` pasa la validación de formato. Sin embargo, la comparación con el catálogo es exacta (el `Set` de aprobados se usa directamente). Un código en minúsculas nunca coincidirá con ningún identificador del repositorio (que están en mayúsculas), por lo que se ignorará silenciosamente como código desconocido (Requisito 1.4). Costo: el cliente no recibe aviso de que su código no fue reconocido. |
 | 9 | **Límite de 100 elementos** | Se establece en 100 | El catálogo tiene 87 cursos en total. Enviar más de 87 códigos distintos y válidos es siempre redundante. Se elige 100 como margen razonable por encima del máximo semántico para tolerar duplicados, pero lejos de tamaños que provoquen latencia problemática (una lista de 5 000 elementos demora ~40 s). El Requisito 3.1 fija este valor. |
 | 10 | **Código HTTP al exceder el límite** | `400 Bad Request` | El límite es una restricción de negocio sobre la entrada: el cliente envió una petición que el servidor no está dispuesto a procesar tal como está formulada. `413 Payload Too Large` refiere al tamaño en bytes del body, no a la cardinalidad del array; usarlo aquí sería semánticamente incorrecto. |
 | 11 | **Orden de la respuesta** | El orden es el de inserción del `Map` en `repositorio.js`, que refleja el orden del archivo `cursos.json`; no se garantiza ni se documenta como estable | No hay requisito de orden. Definir un orden concreto añadiría un `sort` y un acuerdo contractual que habría que mantener. Los clientes que necesiten orden deben ordenar por su cuenta. |
+| 12 | **Proceso de remediación tras runs fallidos de gitleaks** | Revocar, limpiar y registrar en `.gitleaksignore` | Cuando gitleaks detecte un secreto histórico (por ejemplo, una API key expuesta en un commit anterior), el proceso de remediación es: (1) revocar el secreto en el proveedor correspondiente, (2) eliminar la dependencia innecesaria que lo introdujo (p. ej. `lodash`) y los archivos asociados (p. ej. `src/util/formato.js`) si ya no son necesarios, (3) retirar el secreto del código o de las variables de entorno del repositorio, y (4) registrar el hallazgo en `.gitleaksignore` con el SHA del commit y la razón ("secreto histórico revocado, ya no activo") para que futuros scans no bloqueen por un secreto que ya fue neutralizado. |
