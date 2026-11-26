@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Esta funcionalidad expone el endpoint `POST /habilitados`, que recibe la lista de cursos que un alumno ya aprobó y devuelve los cursos de la malla cuyo conjunto completo de requisitos está contenido en esa lista. Un curso sin requisitos siempre queda habilitado. El endpoint debe rechazar entradas malformadas, limitar el tamaño de la lista para evitar denegación de servicio, y nunca exponer información interna del servidor en las respuestas de error.
+Esta funcionalidad expone el endpoint `POST /habilitados`, que recibe la lista de cursos que un alumno ya aprobó y devuelve los cursos no aprobados cuyo conjunto completo de requisitos está contenido en esa lista. Un curso sin requisitos queda habilitado si no está aprobado. El endpoint debe rechazar entradas malformadas, limitar el tamaño de la lista para evitar denegación de servicio, y nunca exponer información interna del servidor en las respuestas de error.
 
 ## Glossary
 
@@ -11,7 +11,7 @@ Esta funcionalidad expone el endpoint `POST /habilitados`, que recibe la lista d
 - **Curso**: registro con campos `id`, `name`, `credits`, `cycle`, `type` y `prerequisites`.
 - **Código de curso**: identificador alfanumérico de un curso (p. ej. `1INF25`).
 - **aprobados**: array JSON de códigos de curso que el alumno ya aprobó, recibido en el cuerpo de la petición.
-- **Curso habilitado**: curso cuyo array `prerequisites` está completamente contenido en `aprobados`.
+- **Curso habilitado**: curso cuyo `id` no está en `aprobados` y cuyo array `prerequisites` está completamente contenido en `aprobados`.
 - **Pipeline**: flujo de integración continua configurado en `.github/workflows/ci.yml`.
 
 ---
