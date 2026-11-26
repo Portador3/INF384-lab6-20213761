@@ -28,7 +28,7 @@ Orden: gates de CI → tests → implementación → correcciones para dejar el 
     - Cambiar `npm test` por `npm test -- --coverage`.
     - _Requisitos: Requisito 5.3_
 
-- [ ] 2. Tests del endpoint (antes de implementar), en `tests/habilitados.test.js`
+- [x] 2. Tests del endpoint (antes de implementar), en `tests/habilitados.test.js`
   - [ ] 2.1 Criterio 1.1
     - Con `["1INF25","1INF27","1INF49"]`: 200 y exactamente 27 cursos, incluidos `1INF29`, `1INF30`, `1INF31` y `1INF32`, sin los aprobados.
     - Cada elemento tiene `id`, `name`, `credits`, `cycle` y `type`, sin `prerequisites`.

@@ -12,6 +12,18 @@
         "chatSessionId": "sess_b5e27b7d-0a25-4a15-b4b4-1af69bb89e9d",
         "timestamp": 1795731760316
       }
+    ],
+    "2. Tests del endpoint (antes de implementar), en `tests/habilitados.test.js`": [
+      {
+        "executionId": "7826fc9e-a4fd-45c6-90f6-89c2061592f1",
+        "chatSessionId": "sess_db3f02a2-f763-4d02-8278-7cdfb2b90993",
+        "timestamp": 1795732179868
+      },
+      {
+        "executionId": "7826fc9e-a4fd-45c6-90f6-89c2061592f1",
+        "chatSessionId": "sess_db3f02a2-f763-4d02-8278-7cdfb2b90993",
+        "timestamp": 1795732265101
+      }
     ]
   }
 }
