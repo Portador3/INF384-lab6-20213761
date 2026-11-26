@@ -7,20 +7,20 @@ Orden: gates de CI → tests → implementación → correcciones para dejar el 
 ## Tasks
 
 - [x] 1. Configurar gates de integración continua (sin corregir hallazgos)
-  - [ ] 1.1 Agregar job `sca` en `.github/workflows/ci.yml`
+  - [x] 1.1 Agregar job `sca` en `.github/workflows/ci.yml`
     - Job independiente, sin `needs`: `npm ci` y `npm audit --audit-level=high`.
     - _Requisitos: Requisito 5.1_
 
-  - [ ] 1.2 Agregar job `secretos` en `.github/workflows/ci.yml`
+  - [x] 1.2 Agregar job `secretos` en `.github/workflows/ci.yml`
     - Job independiente, sin `needs`, con `actions/checkout@v4` y `fetch-depth: 0`.
     - Instalar gitleaks CLI y ejecutar `gitleaks detect --verbose --redact`.
     - _Requisitos: Requisito 5.2_
 
-  - [ ] 1.3 Renombrar el job `build` a `tests`
+  - [x] 1.3 Renombrar el job `build` a `tests`
     - No modificar otro aspecto del job.
     - _Requisitos: Requisito 5.3_
 
-  - [ ] 1.4 Agregar umbral de cobertura en `jest.config.js`
+  - [x] 1.4 Agregar umbral de cobertura en `jest.config.js`
     - `coverageThreshold: { global: { lines: 80 } }`
     - _Requisitos: Requisito 5.3_
 
