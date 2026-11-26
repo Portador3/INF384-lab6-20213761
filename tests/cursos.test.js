@@ -118,3 +118,59 @@ describe('GET /cursos?ciclo=inválido — Requisito 1.3', () => {
     expect(res.body).toEqual({ error: ERROR_MSG });
   });
 });
+
+// ─── Requisito 2.1 ────────────────────────────────────────────────────────────
+describe('GET /cursos/:codigo (existente) — Requisito 2.1', () => {
+  test('1INF30 devuelve 200 con los campos completos incluyendo prerequisites', async () => {
+    const res = await request(app).get('/cursos/1INF30');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      id: '1INF30',
+      name: 'Programación 3',
+      credits: 5.0,
+      cycle: 6,
+      type: 'obligatorio',
+      prerequisites: [{ id: '1INF25', name: 'Programación 2' }],
+    });
+  });
+
+  test('curso con múltiples requisitos incluye nombre de cada uno', async () => {
+    // 1INF32 tiene requisitos 1INF27 y 1INF25
+    const res = await request(app).get('/cursos/1INF32');
+
+    expect(res.status).toBe(200);
+    expect(res.body.prerequisites).toHaveLength(2);
+    expect(res.body.prerequisites).toEqual(
+      expect.arrayContaining([
+        { id: '1INF27', name: 'Algoritmia y Estructura de Datos' },
+        { id: '1INF25', name: 'Programación 2' },
+      ]),
+    );
+  });
+
+  test('curso sin requisitos devuelve prerequisites vacío', async () => {
+    // 1INF25 no tiene prerequisites
+    const res = await request(app).get('/cursos/1INF25');
+
+    expect(res.status).toBe(200);
+    expect(res.body.prerequisites).toEqual([]);
+  });
+});
+
+// ─── Requisito 2.2 ────────────────────────────────────────────────────────────
+describe('GET /cursos/:codigo (inexistente) — Requisito 2.2', () => {
+  test('código desconocido responde 404 con mensaje de error', async () => {
+    const res = await request(app).get('/cursos/NOEXISTE');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'curso no encontrado' });
+  });
+
+  test('código con formato similar pero inválido responde 404', async () => {
+    const res = await request(app).get('/cursos/1INF99');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'curso no encontrado' });
+  });
+});

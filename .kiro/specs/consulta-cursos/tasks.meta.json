@@ -12,6 +12,30 @@
         "chatSessionId": "sess_d6b02851-466b-4b9c-8ed1-56af82570834",
         "timestamp": 1795729948956
       }
+    ],
+    "2. Implementar `GET /cursos/:codigo`": [
+      {
+        "executionId": "72e9c232-e155-409e-b387-da50b46754cf",
+        "chatSessionId": "sess_7f6989b1-1c0c-4f34-b284-a73b217fbf9d",
+        "timestamp": 1795732925753
+      },
+      {
+        "executionId": "72e9c232-e155-409e-b387-da50b46754cf",
+        "chatSessionId": "sess_7f6989b1-1c0c-4f34-b284-a73b217fbf9d",
+        "timestamp": 1795732961617
+      }
+    ],
+    "4. Gate de cobertura": [
+      {
+        "executionId": "a4c40681-6ee6-4704-909a-b61f001dca0e",
+        "chatSessionId": "sess_74bc9b56-6178-45ff-8975-b96ad34271cb",
+        "timestamp": 1795732968528
+      },
+      {
+        "executionId": "a4c40681-6ee6-4704-909a-b61f001dca0e",
+        "chatSessionId": "sess_74bc9b56-6178-45ff-8975-b96ad34271cb",
+        "timestamp": 1795732991100
+      }
     ]
   }
 }
