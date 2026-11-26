@@ -12,4 +12,10 @@
   - _Requisitos: 2.1, 2.2_
 
 - [ ] 3. Middleware de manejo de errores
-  - Respuesta genérica para errores no controlados
+  - Respuesta genérica para errores no controlados, conservando los 4xx
+  - Test para 3.1
+  - _Requisitos: 3.1_
+
+- [ ] 4. Gate de cobertura
+  - Umbral de 80 % de líneas en `jest.config.js` y `--coverage` en `ci.yml`
+  - _Requisitos: 3.2_
