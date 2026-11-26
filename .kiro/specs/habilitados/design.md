@@ -250,7 +250,7 @@ Cada gate corre en su propio job independiente (sin `needs` entre ellos) y puede
 
 | Gate | Umbral | Bloquea / Avisa | Etapa | Razón |
 |---|---|---|---|---|
-| `npm audit --audit-level=high` | Vulnerabilidad de severidad alta o crítica | **Bloquea** | PR hacia `main` y push a `main` | Detectar vulnerabilidades antes del merge evita introducirlas en la rama principal. |
+| `npm audit --audit-level=high` | Vulnerabilidad de severidad alta o crítica | **Bloquea** | PR hacia `main` y push a `main` | La política prohíbe vulnerabilidades altas o críticas: ese es el umbral y por eso bloquea; las menores no están prohibidas. En PR se detienen antes del merge y en push a `main` se cubren cambios directos. |
 
 **Inclusión de devDependencies en la auditoría:**
 `npm audit` escanea todo el árbol de `node_modules`, incluyendo `devDependencies`, salvo que se pase la opción `--omit=dev`. Se elige **incluir las devDependencies** porque `jest` y `supertest` se ejecutan en el entorno CI con el mismo código del repositorio; una vulnerabilidad en ellos podría comprometer el pipeline. El riesgo de incluirlas es un falso positivo ocasional; el riesgo de excluirlas es dejar una superficie de ataque en CI sin monitoreo.
@@ -261,7 +261,7 @@ Cada gate corre en su propio job independiente (sin `needs` entre ellos) y puede
 
 | Gate | Umbral | Bloquea / Avisa | Etapa | Razón |
 |---|---|---|---|---|
-| `gitleaks CLI (detect)` | Secreto o credencial detectado | **Bloquea** | PR hacia `main` y push a `main` | Un secreto confirmado en el repositorio debe detenerse antes de llegar a `main`, donde sería visible en el historial permanente. |
+| `gitleaks CLI (detect)` | Secreto o credencial detectado | **Bloquea** | PR hacia `main` y push a `main` | La política no admite secretos: un solo hallazgo no exceptuado bloquea. En PR se detiene antes del merge y en push a `main` se detectan cambios que no pasaron por PR; solo avisar permitiría dejarlo publicado. |
 
 **Decisión de alcance de escaneo — comparación de opciones:**
 
