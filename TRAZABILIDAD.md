@@ -10,5 +10,5 @@
 
 | Documento | Qué propuso Kiro | Qué cambiaste | Por qué |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| requirements.md 1.1, 1.3 | Devolver cursos con requisitos cumplidos, incluidos los aprobados | Excluir los aprobados | El pedido exige no aprobados; el ejemplo daba 30 y no 27 |
+| requirements.md 3.2 | Responder en menos de 500 ms "bajo carga normal" | Eliminado | La carga no está definida y no se puede reproducir en un test |
