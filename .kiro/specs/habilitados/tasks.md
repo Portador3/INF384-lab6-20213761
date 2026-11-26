@@ -24,57 +24,57 @@ Orden: gates de CI → tests → implementación → correcciones para dejar el 
     - `coverageThreshold: { global: { lines: 80 } }`
     - _Requisitos: Requisito 5.3_
 
-  - [ ] 1.5 Ejecutar cobertura en el job `tests`
+  - [x] 1.5 Ejecutar cobertura en el job `tests`
     - Cambiar `npm test` por `npm test -- --coverage`.
     - _Requisitos: Requisito 5.3_
 
 - [x] 2. Tests del endpoint (antes de implementar), en `tests/habilitados.test.js`
-  - [ ] 2.1 Criterio 1.1
+  - [x] 2.1 Criterio 1.1
     - Con `["1INF25","1INF27","1INF49"]`: 200 y exactamente 27 cursos, incluidos `1INF29`, `1INF30`, `1INF31` y `1INF32`, sin los aprobados.
     - Cada elemento tiene `id`, `name`, `credits`, `cycle` y `type`, sin `prerequisites`.
     - _Requisitos: Requisito 1.1_
 
-  - [ ] 2.2 Criterio 1.2
+  - [x] 2.2 Criterio 1.2
     - Con `[]`: 200 y todos los cursos devueltos no tienen requisitos.
     - _Requisitos: Requisito 1.2_
 
-  - [ ] 2.3 Criterio 1.3
+  - [x] 2.3 Criterio 1.3
     - Un curso sin requisitos y no aprobado aparece en la respuesta.
     - _Requisitos: Requisito 1.3_
 
-  - [ ] 2.4 Criterio 1.4
+  - [x] 2.4 Criterio 1.4
     - Agregar `"ZZZZZZ"` a códigos válidos no cambia el resultado.
     - _Requisitos: Requisito 1.4_
 
-  - [ ] 2.5 Criterio 1.5
+  - [x] 2.5 Criterio 1.5
     - Repetir un código no cambia el resultado.
     - _Requisitos: Requisito 1.5_
 
-  - [ ] 2.6 Criterio 2.1
+  - [x] 2.6 Criterio 2.1
     - Body no JSON con `Content-Type: application/json`: 400, campo `error`, sin stack trace ni rutas.
     - _Requisitos: Requisito 2.1_
 
-  - [ ] 2.7 Criterio 2.2
+  - [x] 2.7 Criterio 2.2
     - Con `{}`: 400 y campo `error`.
     - _Requisitos: Requisito 2.2_
 
-  - [ ] 2.8 Criterio 2.3
+  - [x] 2.8 Criterio 2.3
     - `aprobados` como string, número y objeto: 400 y campo `error`.
     - _Requisitos: Requisito 2.3_
 
-  - [ ] 2.9 Criterio 2.4
+  - [x] 2.9 Criterio 2.4
     - Con `[123, true, null]`: 400 y campo `error`.
     - _Requisitos: Requisito 2.4_
 
-  - [ ] 2.10 Criterio 2.5
+  - [x] 2.10 Criterio 2.5
     - Códigos de 5 y 7 caracteres, con guion, con espacio y `1INF30<script>`: 400, campo `error`, sin el valor recibido, stack trace ni rutas.
     - _Requisitos: Requisito 2.5_
 
-  - [ ] 2.11 Criterio 3.1
+  - [x] 2.11 Criterio 3.1
     - 101 códigos válidos: 400. Exactamente 100: 200.
     - _Requisitos: Requisito 3.1_
 
-  - [ ] 2.12 Criterio 4.1
+  - [x] 2.12 Criterio 4.1
     - Simular un error en `repositorio.listar`: 500, campo `error`, sin stack trace ni rutas.
     - _Requisitos: Requisito 4.1_
 
@@ -82,19 +82,19 @@ Orden: gates de CI → tests → implementación → correcciones para dejar el 
   - Ejecutar `npx jest habilitados` y confirmar que fallan porque el endpoint no existe.
 
 - [x] 4. Implementación del endpoint
-  - [ ] 4.1 Middleware de errores en `src/app.js`, después de todos los routers
+  - [x] 4.1 Middleware de errores en `src/app.js`, después de todos los routers
     - Primero: si el estado es 413, responder 413 `{ "error": "solicitud demasiado grande" }`.
     - Luego: cualquier otro 4xx conserva su código con `{ "error": "solicitud inválida" }`.
     - El resto: 500 `{ "error": "error interno" }`, con el detalle solo en el log.
     - _Requisitos: Requisito 2.1, Requisito 4.1_
 
-  - [ ] 4.2 Crear `src/routes/habilitados.js` con `POST /`
+  - [x] 4.2 Crear `src/routes/habilitados.js` con `POST /`
     - Validar en orden: `aprobados` es array, máximo 100 elementos, cada elemento es string y cumple `^[A-Za-z0-9]{6}$`.
     - Usar un `Set` y devolver los cursos no aprobados cuyos requisitos estén todos en el set.
     - Responder 200 con `{ id, name, credits, cycle, type }`.
     - _Requisitos: Requisito 1.1, Requisito 1.2, Requisito 1.3, Requisito 1.4, Requisito 1.5, Requisito 2.2, Requisito 2.3, Requisito 2.4, Requisito 2.5, Requisito 3.1_
 
-  - [ ] 4.3 Montar el router en `src/app.js`
+  - [x] 4.3 Montar el router en `src/app.js`
     - `app.use('/habilitados', require('./routes/habilitados'))` antes del middleware de errores.
     - _Requisitos: Requisito 1.1_
 

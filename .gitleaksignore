@@ -1,0 +1,3 @@
+# Clave de practica del lab (commit 7506fec), retirada de config/ejemplo.env.
+# Estuvo en un repo publico: se trata como comprometida; rotacion simulada, sin proveedor real.
+7506fecff32b342baaa4aa5dcb595bb5ccc75634:config/ejemplo.env:generic-api-key:4
