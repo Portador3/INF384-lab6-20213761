@@ -78,10 +78,10 @@ Orden: gates de CI → tests → implementación → correcciones para dejar el 
     - Simular un error en `repositorio.listar`: 500, campo `error`, sin stack trace ni rutas.
     - _Requisitos: Requisito 4.1_
 
-- [ ] 3. Verificar que los tests fallan
+- [x] 3. Verificar que los tests fallan
   - Ejecutar `npx jest habilitados` y confirmar que fallan porque el endpoint no existe.
 
-- [ ] 4. Implementación del endpoint
+- [x] 4. Implementación del endpoint
   - [ ] 4.1 Middleware de errores en `src/app.js`, después de todos los routers
     - Primero: si el estado es 413, responder 413 `{ "error": "solicitud demasiado grande" }`.
     - Luego: cualquier otro 4xx conserva su código con `{ "error": "solicitud inválida" }`.
